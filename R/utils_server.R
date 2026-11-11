@@ -120,21 +120,22 @@ title_to_initials <- function(title) {
     return("xxx")
   }
 
-  words <- unlist(strsplit(tolower(title), "\\s+"))
+  title <- iconv(as.character(title), to = "ASCII//TRANSLIT", sub = "")
+  words <- unlist(strsplit(tolower(title), "[^[:alnum:]]+", perl = TRUE))
 
   words <- words[!is.na(words)]
   words <- gsub("[^a-z0-9]", "", words)
   words <- words[words != ""]
 
+  # JabRef's shorttitleINI uses the first three non-function words.
   stopwords <- c(
-    "the",
-    "and",
-    "of",
-    "for",
-    "with",
-    "data",
-    "map",
-    "analysis"
+    "a", "about", "above", "across", "against", "along", "among", "an",
+    "and", "around", "at", "before", "behind", "below", "beneath",
+    "beside", "between", "beyond", "but", "by", "down", "during",
+    "except", "for", "from", "in", "inside", "into", "like", "near",
+    "nor", "of", "off", "on", "onto", "or", "since", "so", "the",
+    "through", "to", "toward", "under", "until", "up", "upon", "with",
+    "within", "without", "yet"
   )
 
   words <- words[!words %in% stopwords]
@@ -145,47 +146,23 @@ title_to_initials <- function(title) {
 
   initials <- substr(words, 1, 1)
 
-  paste(initials[seq_len(min(4, length(initials)))], collapse = "")
+  paste(initials[seq_len(min(3, length(initials)))], collapse = "")
 }
 
-to_snake_clean <- function(x) {
-  tolower(gsub("[^A-Za-z0-9]", "", x))
+clean_citation_key <- function(x) {
+  x <- iconv(as.character(x), to = "ASCII//TRANSLIT", sub = "")
+  x[is.na(x)] <- ""
+  # These include JabRef's configured unwanted characters. The final filter
+  # also excludes characters that BibTeX does not permit in entry keys.
+  x <- gsub("[`ʹ:!;?^.]", "", x, perl = TRUE)
+  gsub("[^A-Za-z0-9_-]", "", x)
 }
 
-# random alphanumeric generator --- ignores ambiguous letters
-generate_rand_part <- function() {
-  pool <- c(
-    letters[!letters %in% c("o", "l")],
-    setdiff(0:9, c(0, 1))
-  )
-  paste0(sample(pool, 4, replace = TRUE), collapse = "")
-}
-
-extract_rand_part_from_citation_key <- function(citation_key) {
-  if (is.null(citation_key) ||
-      length(citation_key) == 0 ||
-      is.na(citation_key[1]) ||
-      citation_key[1] == "") {
-    return(NULL)
-  }
-
-  citation_key <- as.character(citation_key[1])
-
-  # Supported endings:
-  # _abcd
-  # _abcd_v0_1_0
-  # where abcd is the stable 4-character random disambiguator.
-  m <- regexec(
-    "_([a-z0-9]{4})(?:_v[0-9][0-9A-Za-z_]*)?$",
-    citation_key
-  )
-  hit <- regmatches(citation_key, m)[[1]]
-
-  if (length(hit) >= 2) {
-    return(hit[2])
-  }
-
-  NULL
+is_current_citation_key <- function(key) {
+  grepl(
+    "^[a-z0-9-]+[0-9]{4}[a-z0-9]*-[a-z0-9]+-[a-z]+$",
+    key, perl = TRUE
+  ) && !grepl("_", key, fixed = TRUE)
 }
 
 citation_key_base <- function(citation_key) {
@@ -198,11 +175,11 @@ citation_key_base <- function(citation_key) {
     return(NULL)
   }
 
-  sub(
-    "_v[0-9][0-9A-Za-z_]*$",
-    "",
-    as.character(key[1])
-  )
+  key <- as.character(key[1])
+  if (is_current_citation_key(key)) {
+    return(sub("-[a-z0-9]+-[a-z]+$", "", key))
+  }
+  sub("_v[0-9][0-9A-Za-z_]*$", "", key)
 }
 
 citation_key_frozen_state <- function(vals) {
@@ -249,26 +226,13 @@ format_citation_key_version <- function(version) {
     version_value <- "0.1.0"
   }
 
-  version_clean <- gsub(
-    "\\.",
-    "_",
-    as.character(version_value[1])
-  )
-
-  version_clean <- gsub(
-    "[^A-Za-z0-9_]",
-    "",
-    version_clean
-  )
+  version_clean <- clean_citation_key(as.character(version_value[1]))
 
   if (!nzchar(version_clean)) {
-    version_clean <- "0_1_0"
+    version_clean <- "010"
   }
 
-  paste0(
-    "v",
-    version_clean
-  )
+  tolower(version_clean)
 }
 
 extract_citation_key_from_folder_name <- function(dataset_path) {
@@ -978,143 +942,67 @@ generate_citation <- function(
 # make a citation key ----
 generate_citation_key <- function(vals,
                                   org_df,
+                                  authors_df = NULL,
                                   existing_key = NULL,
-                                  stable_rand_part = NULL,
-                                  regenerate_random = FALSE) {
+                                  regenerate_key = FALSE) {
   if (is.null(vals)) {
     vals <- list()
   }
 
-  frozen <- citation_key_frozen_state(
-    vals
-  )
+  existing_key <- first_non_empty(existing_key, default = NULL)
+  existing_key <- if (is.null(existing_key)) "" else as.character(existing_key[1])
+  current_pattern <- is_current_citation_key(existing_key)
 
-  existing_key <- first_non_empty(
-    existing_key,
-    default = NULL
-  )
-
-  # Existing keys are stable dataset identifiers. Metadata edits must
-  # not silently change the descriptive portion used by Quarto.
-  if (
-    !isTRUE(regenerate_random) &&
-    !is.null(existing_key)
-  ) {
-    if (is.na(frozen)) {
-      return(
-        as.character(existing_key[1])
-      )
-    }
-
-    base_key <- citation_key_base(
-      existing_key
-    )
-
-    if (!isTRUE(frozen)) {
-      return(base_key)
-    }
-
-    return(
-      paste0(
-        base_key,
-        "_",
-        format_citation_key_version(
-          vals$version
-        )
-      )
-    )
-  }
-
-  # ORG ----
-  org_part <- "org"
-
-  if (!is.null(org_df) && nrow(org_df) > 0) {
-    if ("code" %in% names(org_df)) {
-      org_part <- first_non_empty(org_df$code, default = "org")
-    } else if ("organisation_code" %in% names(org_df)) {
-      org_part <- first_non_empty(org_df$organisation_code, default = "org")
-    } else if ("name" %in% names(org_df)) {
-      org_part <- first_non_empty(org_df$name, default = "org")
-    }
-  }
-
-  org_part <- clean_key_part(org_part, default = "org")
-
-  # DATE ----
-  date_part <- "000000"
-
-  citation_date <- first_non_empty(vals$citation_date, default = NULL)
-
-  if (!is.null(citation_date)) {
-    date_part <- tryCatch(
-      format(as.Date(citation_date), "%Y%m"),
-      error = function(e) "000000"
-    )
-
-    if (is.na(date_part) || date_part == "") {
-      date_part <- "000000"
-    }
-  }
-
-  # OBJECT KEYWORD ----
-  object_part <- extract_primary_keyword(vals$keyword_object)
-
-  object_part <- clean_key_part(
-    object_part,
-    default = "data"
-  )
-
-  # TITLE INITIALS ----
-  title_value <- first_non_empty(vals$title, default = "")
-
-  title_part <- title_to_initials(title_value)
-
-  title_part <- clean_key_part(
-    title_part,
-    default = "xxx"
-  )
-
-  # RANDOM ----
-  rand_part <- NULL
-
-  if (!isTRUE(regenerate_random)) {
-    rand_part <- stable_rand_part %||%
-      extract_rand_part_from_citation_key(existing_key)
-  }
-
-  rand_part <- first_non_empty(rand_part, default = NULL)
-
-  if (is.null(rand_part)) {
-    rand_part <- generate_rand_part()
-  }
-
-  rand_part <- tolower(gsub("[^a-z0-9]", "", rand_part))
-  rand_part <- substr(rand_part, 1, 4)
-
-  if (is.na(rand_part) || nchar(rand_part) < 4) {
-    rand_part <- generate_rand_part()
-  }
-
-  base_key <- paste(
-    org_part,
-    date_part,
-    object_part,
-    title_part,
-    rand_part,
-    sep = "_"
-  )
-
-  if (isTRUE(frozen)) {
-    paste0(
-      base_key,
-      "_",
-      format_citation_key_version(
-        vals$version
-      )
-    )
+  # Keep the descriptive part stable after migration. A change to the version
+  # updates only its version marker, including for draft datasets.
+  if (current_pattern && !isTRUE(regenerate_key)) {
+    base_key <- citation_key_base(existing_key)
   } else {
-    base_key
+    style <- tolower(first_non_empty(vals$citation_author_type,
+                                     default = "organisation"))
+    personal <- style %in% c("author", "authors", "person", "personal")
+    author_part <- NULL
+    if (personal && !is.null(authors_df) && nrow(authors_df) > 0L) {
+      author_part <- first_non_empty(authors_df$name_last, default = NULL)
+    }
+    if (is.null(author_part) && !is.null(org_df) && nrow(org_df) > 0L) {
+      for (field in c("code", "organisation_code", "short",
+                      "organisation_name_short", "name", "organisation_name_full")) {
+        if (field %in% names(org_df)) {
+          author_part <- first_non_empty(org_df[[field]], default = NULL)
+          if (!is.null(author_part)) break
+        }
+      }
+    }
+    if (is.null(author_part) && !is.null(authors_df) && nrow(authors_df) > 0L) {
+      author_part <- first_non_empty(authors_df$name_last, default = NULL)
+    }
+    author_part <- tolower(clean_citation_key(
+      first_non_empty(author_part, default = "org")
+    ))
+    if (!nzchar(author_part)) author_part <- "org"
+
+    citation_date <- first_non_empty(vals$citation_date, default = NULL)
+    year_part <- if (is.null(citation_date)) "0000" else
+      tryCatch(format(as.Date(citation_date), "%Y"),
+               error = function(e) "0000")
+    if (is.na(year_part) || !nzchar(year_part)) year_part <- "0000"
+
+    title_part <- clean_citation_key(title_to_initials(vals$title))
+    if (!nzchar(title_part)) title_part <- "xxx"
+    base_key <- paste0(author_part, year_part, title_part)
   }
+
+  key <- paste0(base_key, "-", format_citation_key_version(vals$version))
+  # Always include an alphabetic marker so keys sort consistently. Preserve
+  # an already assigned letter across later version changes.
+  if (current_pattern && !isTRUE(regenerate_key) &&
+      grepl("-[a-z]+$", existing_key)) {
+    key <- paste0(key, sub("^.*-([a-z]+)$", "-\\1", existing_key))
+  } else {
+    key <- paste0(key, "-a")
+  }
+  tolower(clean_citation_key(key))
 }
 
 # dataset folder keys ----

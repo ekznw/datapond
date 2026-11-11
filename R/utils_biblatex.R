@@ -538,15 +538,6 @@ release_biblatex_entry <- function(row, base_path) {
     stop("Frozen bibliography metadata does not match release ", row$release_id[1], ".")
   }
   record$version <- row$version[1]
-  base_key <- citation_key_base(record$citation_key[1])
-  if (is.null(base_key) || !nzchar(base_key)) {
-    base_key <- paste0("dataset_", gsub("[^a-z0-9]", "",
-                                      tolower(row$dataset_uuid[1])))
-  }
-  record$citation_key <- paste0(
-    base_key, "_",
-    format_citation_key_version(row$version[1])
-  )
   if (!nzchar(biblatex_scalar(record$citation_date))) {
     record$citation_date <- substr(row$frozen_at[1], 1L, 10L)
   }
@@ -569,6 +560,11 @@ release_biblatex_entry <- function(row, base_path) {
     org_refs <- org_refs[match(organisations$organisation_id, org_refs$id), , drop = FALSE]
     organisations <- cbind(organisations, org_refs)
   }
+
+  record$citation_key <- generate_citation_key(
+    as.list(record), organisations, authors_df = authors,
+    existing_key = NULL
+  )
 
   list(
     key = record$citation_key[1],
@@ -633,12 +629,16 @@ write_pond_bibliography <- function(base_path, update_keys = TRUE) {
     datasets,
     stringsAsFactors = FALSE
   )
+  if (nrow(datasets) > 0L) {
+    datasets <- datasets[order(datasets$id), , drop = FALSE]
+  }
 
   entries <- character()
   keys <- character()
-  updated_keys <- 0L
-  updated_ids <- integer()
-  replacement_keys <- character()
+  working_ids <- integer()
+  working_old_keys <- character()
+  skipped_ids <- integer()
+  skipped_keys <- character()
 
   conn <- get_conn(
     base_path
@@ -667,8 +667,6 @@ write_pond_bibliography <- function(base_path, update_keys = TRUE) {
         isTRUE(citation_key_frozen_state(as.list(record))) &&
         isTRUE(any(releases$dataset_id == dataset_id &
                      releases$version == record$version[1], na.rm = TRUE))
-      if ((archived && has_release) || release_matches_record) next
-
       org_df <- get_dataset_org_links(
         dataset_id = dataset_id,
         base_path = base_path
@@ -677,6 +675,7 @@ write_pond_bibliography <- function(base_path, update_keys = TRUE) {
       key <- generate_citation_key(
         vals = as.list(record),
         org_df = org_df,
+        authors_df = get_dataset_authors(dataset_id, base_path),
         existing_key =
           record$citation_key[1] %||%
             NULL
@@ -687,16 +686,16 @@ write_pond_bibliography <- function(base_path, update_keys = TRUE) {
         default = ""
       )
 
-      if (!identical(key, old_key)) {
-        record$citation_key <- key
-        if (isTRUE(update_keys)) {
-          updated_keys <- updated_keys + 1L
-          updated_ids <- c(updated_ids, dataset_id)
-          replacement_keys <- c(replacement_keys, key)
-        }
+      if ((archived && has_release) || release_matches_record) {
+        skipped_ids <- c(skipped_ids, dataset_id)
+        skipped_keys <- c(skipped_keys, key)
+        next
       }
 
+      record$citation_key <- key
       keys <- c(keys, key)
+      working_ids <- c(working_ids, dataset_id)
+      working_old_keys <- c(working_old_keys, old_key)
       entries <- c(entries, format_biblatex_dataset(
         record = record,
         authors_df = get_dataset_authors(dataset_id, base_path),
@@ -713,23 +712,43 @@ write_pond_bibliography <- function(base_path, update_keys = TRUE) {
     }
   }
 
-  duplicate_keys <- unique(
-    keys[
-      duplicated(keys)
-    ]
-  )
-
-  if (length(duplicate_keys) > 0L) {
-    stop(
-      "Duplicate citation keys prevent bibliography generation: ",
-      paste(
-        duplicate_keys,
-        collapse = ", "
-      )
-    )
+  # Every key has an alphabetic suffix. Advance it when metadata and version
+  # would otherwise give two entries the same key.
+  reserved_keys <- keys
+  used_keys <- character()
+  for (i in seq_along(keys)) {
+    key <- keys[i]
+    if (key %in% used_keys) {
+      base <- sub("-[a-z]+$", "", key)
+      n <- 1L
+      repeat {
+        suffix <- ""
+        value <- n
+        while (value > 0L) {
+          suffix <- paste0(letters[(value - 1L) %% 26L + 1L], suffix)
+          value <- (value - 1L) %/% 26L
+        }
+        candidate <- paste0(base, "-", suffix)
+        if (!candidate %in% c(reserved_keys, used_keys)) break
+        n <- n + 1L
+      }
+      keys[i] <- candidate
+      entries[i] <- sub("^@dataset\\{[^,]+,",
+                        paste0("@dataset{", candidate, ","), entries[i])
+    }
+    used_keys <- c(used_keys, keys[i])
   }
 
-  if (length(updated_ids) > 0L) {
+  working_keys <- keys[seq_along(working_ids)]
+  working_changed <- working_keys != working_old_keys
+  skipped_old_keys <- vapply(skipped_ids, function(id) {
+    biblatex_scalar(datasets$citation_key[datasets$id == id][1], default = "")
+  }, character(1))
+  skipped_changed <- skipped_keys != skipped_old_keys
+  updated_ids <- c(working_ids[working_changed], skipped_ids[skipped_changed])
+  replacement_keys <- c(working_keys[working_changed], skipped_keys[skipped_changed])
+  updated_keys <- if (isTRUE(update_keys)) length(updated_ids) else 0L
+  if (isTRUE(update_keys) && length(updated_ids) > 0L) {
     DBI::dbWithTransaction(
       conn,
       {

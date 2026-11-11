@@ -182,12 +182,12 @@ validate_metadata_population <- function(values, citation_dt, about_dt,
     if (!grepl("^[0-9]{4}-[0-9]{2}-[0-9]{2}$", date_text) ||
         is.na(parsed) || format(parsed, "%Y-%m-%d") != date_text ||
         substr(date_text, 1, 4) == "0000") {
-      errors <- c(errors, "Enter a valid publication date to generate the folder year and citation-key month.")
+      errors <- c(errors, "Enter a valid publication date to generate the folder and citation-key year.")
     }
   }
   if (non_empty_scalar(values$keyword_object) &&
       is.null(extract_primary_keyword(values$keyword_object))) {
-    errors <- c(errors, "The first theme keyword must contain letters or numbers for the folder name and citation key.")
+    errors <- c(errors, "The first theme keyword must contain letters or numbers for the folder name.")
   }
   # Optional means absent is allowed, not that malformed supplied values pass.
   if (non_empty_scalar(values$version) && !validate_version(values$version)) {

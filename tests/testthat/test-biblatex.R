@@ -1,4 +1,4 @@
-test_that("unfrozen citation keys omit version and remain stable", {
+test_that("citation keys follow author, year, short title, and version", {
   vals <- list(
     title = "Vegetation map",
     citation_date = "2026-07-28",
@@ -10,14 +10,14 @@ test_that("unfrozen citation keys omit version and remain stable", {
   key <- datapond:::generate_citation_key(
     vals = vals,
     org_df = data.frame(),
-    stable_rand_part = "a2b3"
+    authors_df = data.frame()
   )
 
   expect_identical(
     key,
-    "org_202607_vegetation_v_a2b3"
+    "org2026vm-020-a"
   )
-  expect_false(grepl("_v0_2_0$", key))
+  expect_true(endsWith(key, "-020-a"))
 
   edited_vals <- vals
   edited_vals$title <- "A substantially revised title"
@@ -29,13 +29,13 @@ test_that("unfrozen citation keys omit version and remain stable", {
       org_df = data.frame(),
       existing_key = key
     ),
-    key
+    "org2026vm-030-a"
   )
 })
 
 
-test_that("freezing adds only the current version suffix", {
-  base_key <- "ekznw_202607_veget_vegm_a2b3"
+test_that("version changes keep the descriptive key and duplicate suffix", {
+  base_key <- "ekznw2026vm-010-a"
 
   locked <- datapond:::generate_citation_key(
     vals = list(
@@ -48,10 +48,7 @@ test_that("freezing adds only the current version suffix", {
 
   expect_identical(
     locked,
-    paste0(
-      base_key,
-      "_v1_2_3"
-    )
+    "ekznw2026vm-123-a"
   )
 
   expect_identical(
@@ -63,8 +60,43 @@ test_that("freezing adds only the current version suffix", {
       org_df = data.frame(),
       existing_key = locked
     ),
-    base_key
+    "ekznw2026vm-123-a"
   )
+})
+
+test_that("personal authors and JabRef unwanted characters shape keys", {
+  key <- datapond:::generate_citation_key(
+    vals = list(title = "The wetland: map! of habitats?", citation_date = "2026-04-01",
+                version = "1.2.3", citation_author_type = "person"),
+    org_df = data.frame(),
+    authors_df = data.frame(name_last = "OʹNeil:Smith!", stringsAsFactors = FALSE)
+  )
+  expect_identical(key, "oneilsmith2026wmh-123-a")
+  expect_identical(datapond:::clean_citation_key("`ʹ:!;?^."), "")
+})
+
+test_that("bibliography refresh migrates keys and assigns alphabetic suffixes", {
+  pond <- tempfile("biblatex-key-migration-")
+  dir.create(pond)
+  datapond:::init_db(pond)
+  conn <- datapond:::get_conn(pond)
+  DBI::dbExecute(conn, "INSERT INTO entry_tbl
+    (title, citation_date, version, citation_key, lifecycle_status, folder_locked)
+    VALUES ('Wetland map', '2026-07-28', '1.2.3', 'legacy_one', 'draft', 0),
+           ('Wetland map', '2026-07-28', '1.2.3', 'legacy_two', 'draft', 0)")
+  DBI::dbDisconnect(conn)
+
+  refreshed <- datapond:::write_pond_bibliography(pond)
+  expect_identical(refreshed$keys, c("org2026wm-123-a", "org2026wm-123-b"))
+  expect_identical(refreshed$updated_keys, 2L)
+  conn <- datapond:::get_conn(pond)
+  expect_identical(DBI::dbGetQuery(conn,
+    "SELECT citation_key FROM entry_tbl ORDER BY id")$citation_key,
+    c("org2026wm-123-a", "org2026wm-123-b"))
+  DBI::dbDisconnect(conn)
+  expect_match(datapond:::dataset_biblatex_entry(2L, pond),
+               "@dataset{org2026wm-123-b,", fixed = TRUE)
+  expect_identical(datapond:::write_pond_bibliography(pond)$updated_keys, 0L)
 })
 
 
@@ -301,7 +333,7 @@ test_that("pond bibliography is rebuilt and tracks frozen keys", {
 
   expect_match(
     bibliography,
-    "@dataset{ekznw_202607_veget_test_a2b3,",
+    "@dataset{ekznw2026tv-123-a,",
     fixed = TRUE
   )
 
@@ -333,7 +365,7 @@ test_that("pond bibliography is rebuilt and tracks frozen keys", {
 
   expect_identical(
     result$keys,
-    "ekznw_202607_veget_test_a2b3_v1_2_3"
+    "ekznw2026tv-123-a"
   )
   expect_true(
     file.exists(
@@ -403,9 +435,9 @@ test_that("each frozen version keeps its own snapshot citation", {
   bibliography <- paste(readLines(result$path, warn = FALSE), collapse = "\n")
   expect_identical(result$entries, 3L)
   expect_identical(result$keys, c(
-    "org_202601_data_first_a2b3",
-    "org_202601_data_first_a2b3_v1_0_0",
-    "org_202601_data_first_a2b3_v2_0_0"
+    "org2026dt-300-a",
+    "org2026ft-100-a",
+    "org2026st-200-a"
   ))
   expect_match(bibliography, "title = {{First title}}", fixed = TRUE)
   expect_match(bibliography, "author = {{First publisher}}", fixed = TRUE)

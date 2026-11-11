@@ -5445,6 +5445,7 @@ metadata_review_context_data <-
       generate_citation_key(
         vals,
         org_df,
+        authors_df = authors_mod$authors(),
         existing_key = state$current_citation_key
       ),
       error = function(e) {
@@ -6177,8 +6178,9 @@ metadata_review_context_data <-
     citation_key <- generate_citation_key(
       vals,
       org_df,
+      authors_df = authors_mod$authors(),
       existing_key = NULL,
-      regenerate_random = TRUE
+      regenerate_key = TRUE
     )
     folder_key <- generate_folder_key(
       vals = vals,
@@ -6647,6 +6649,7 @@ metadata_review_context_data <-
         citation_key <- generate_citation_key(
           vals,
           org_mod$orgs(),
+          authors_df = authors_df,
           existing_key = state$current_citation_key
         )
 
@@ -6695,6 +6698,7 @@ metadata_review_context_data <-
     vals$citation_key <- generate_citation_key(
       vals,
       org_mod$orgs(),
+      authors_df = authors_df,
       existing_key =
         state$current_citation_key
     )
@@ -6885,6 +6889,11 @@ metadata_review_context_data <-
       bibliography_refresh(
         bibliography_result
       )
+      if (bibliography_result$updated_keys > 0L) {
+        saved_record <- get_dataset_record(dataset_id, state$data_pond)
+        state$current_citation_key <- saved_record$citation_key[1]
+        refresh_dataset_context()
+      }
     }
 
     showNotification(

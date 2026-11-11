@@ -111,7 +111,7 @@ build_select_input <- function(f, ns, choices_schema, get_choices_fn, label = f$
           )
         ), if (identical(vocab_field, "keyword_object")) shiny::helpText(
           "Choose suggested theme / subject keywords, or type your own and press Enter. Separate terms with semicolons; commas stay within a term.",
-          "The first theme keyword is used in the folder name and citation key."
+          "The first theme keyword is used in the folder name."
         ))
       )
   }

@@ -92,7 +92,8 @@ mod_dataset_org_ui <- function(id) {
     h4(metadata_field_label("Owning Organisation(s)", "Mandatory", "Add at least one organisation with a usable code before creating or saving the dataset.")),
     shiny::helpText(paste(
       "Add at least one organisation. The first added organisation's code,",
-      "publication date and first theme keyword form the folder name and citation key.",
+      "publication date and first theme keyword form the folder name.",
+      "The citation author, year, title and version form the citation key.",
       "Selecting an organisation alone does not add it; click Add organisation."
     )),
     selectizeInput(

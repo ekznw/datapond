@@ -5875,6 +5875,7 @@ backfill_missing_citation_keys <- function(base_path) {
     citation_key <- generate_citation_key(
       vals,
       org_df,
+      authors_df = get_dataset_authors(rec$id[1], base_path),
       existing_key = existing_key
     )
 

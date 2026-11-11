@@ -25,8 +25,8 @@ dataset_overview_schema <- function() {
       )),
       field("citation", "Citation", "hidden", "Check the generated citation."),
       field("citation_key", "Dataset citation key", "hidden", paste(
-        "Auto generated, unique persistent identifier generated using citation",
-        "information plus auto generated unique number."
+        "Generated from citation author, year, title initials and version,",
+        "with an alphabetic suffix to keep keys unique."
       ))
     ),
     About = section("About",

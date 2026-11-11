@@ -202,7 +202,7 @@ for (create_action in c("save", "new_dataset")) {
       expect_identical(record$citation_date[1], "2024-02-03")
       expect_identical(record$folder_key[1], "biota_2024_example")
       expect_identical(basename(record$dataset_path[1]), paste0("biota_2024_example__", record$uuid[1]))
-      expect_match(record$citation_key[1], "^example_202402_biota_mo_[a-z0-9]{4}$")
+      expect_identical(record$citation_key[1], "example2024mo-010-a")
       expect_true(is.na(record$purpose[1]))
       expect_identical(record$lifecycle_status[1], "draft")
       expect_true(dir.exists(record$dataset_path[1]))
@@ -225,9 +225,9 @@ for (create_action in c("save", "new_dataset")) {
       detailed <- datapond:::get_dataset_record(dataset_id, pond)
       expect_identical(detailed$purpose[1], "Monitor change.")
       expect_identical(detailed$version[1], "1.2.3")
-      expect_identical(detailed$citation_key, record$citation_key)
-      # Draft metadata can update the proposed key, but does not rename the
-      # physical folder or regenerate an established citation key.
+      expect_identical(detailed$citation_key[1], "example2024mo-123-a")
+      # Draft metadata can update the proposed folder key and version marker,
+      # but does not rename the physical folder or descriptive citation key.
       expect_identical(detailed$folder_key[1], "biota_2025_example")
       expect_identical(detailed$dataset_path, record$dataset_path)
       expect_equal(nrow(datapond:::get_dataset_alternate_titles(dataset_id, pond)), 1L)
