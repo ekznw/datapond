@@ -39,7 +39,7 @@ same chapter text; generated HTML is not the editing source.
 
 ## Current status
 
-Data Pond is under active internal development. Version `1.4.0` is the current
+Data Pond is under active internal development. Version `1.5.0` is the current
 colleague-facing release on the `main` branch.
 
 The implemented application supports:
@@ -270,42 +270,34 @@ remotes::install_github(
 )
 ```
 
-After installation, prepare document tools once while connected to the internet,
-then start the application:
+For document generation, install Quarto and Quarto-managed TinyTeX manually.
+On Windows, open PowerShell:
+
+```powershell
+winget install --id Posit.Quarto --exact
+quarto install tinytex
+quarto check
+```
+
+On Linux, install the [official Quarto package for your distribution](https://quarto.org/docs/get-started/),
+then run `quarto install tinytex` and `quarto check` in a terminal. Restart R
+after installing these programs. DataPond also needs Python 3.9+ for document
+inventories and releases.
+
+Open DataPond and select **Configuration → Document tools → Check document tools**,
+or run:
 
 ```r
-datapond::setup_document_tools()
+datapond::check_document_tools()
 datapond::run_data_pond()
 ```
 
-Setup detects Quarto, XeLaTeX and Python 3.9+, then renders temporary examples
-using both EKZNW themes. It verifies the metadata PDF and the development
-template's PDF, Word and HTML outputs without opening or modifying a dataset.
-If Quarto or Python is missing, it prints the official installation links;
-install the missing program, restart R and rerun setup. These external programs
-are not installed by `pak` or `remotes` simply because they are listed in
-`SystemRequirements`.
-
-When no XeLaTeX installation exists, setup uses
-[`quarto install tinytex`](https://quarto.org/docs/output-formats/pdf-engine.html).
-It can provision missing packages in Quarto's TinyTeX installation, including
-the EKZNW fonts. An existing system TeX installation is tested but left unchanged;
-its administrator can resolve any reported package or font errors. Existing,
-incomplete TinyTeX installations are not forcibly replaced. Setup is never run
-automatically during package installation, package loading or app startup.
-
-For a check with no software or package downloads:
-
-```r
-tools <- datapond::check_document_tools()
-tools$ready
-# Equivalent setup mode: datapond::setup_document_tools(install = FALSE)
-```
-
-The app exposes the same check under **Configuration → Document tools**.
-After successful setup, normal document generation keeps automatic TeX-package
-downloads disabled. Metadata editing and the supplied Word template remain
-available without the rendering tools.
+The check renders separate temporary metadata PDF, development PDF, DOCX and HTML
+examples without running their analysis. Quarto installs missing LaTeX packages
+only when a PDF needs them and the active TeX Live-based installation supports it.
+The EKZNW templates use XeLaTeX and TeX Gyre fonts. MiKTeX remains supported,
+but missing packages or fonts may require repair in MiKTeX Console. Quarto and
+TinyTeX themselves are never installed automatically by DataPond.
 
 For custom installations, set `DATAPOND_QUARTO` (or `QUARTO_PATH`) to the Quarto
 executable and `DATAPOND_RELEASE_PYTHON` to Python. Put these settings in

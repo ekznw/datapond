@@ -13,7 +13,7 @@
 
 Run `datapond::check_document_tools()` and read the failed checks. Quarto, XeLaTeX and Python are separate programs. After installation or PATH changes, restart R before testing again. A successful executable check alone does not prove a document renders.
 
-If PDF rendering reports missing TeX packages/fonts, run setup while online for a Quarto-managed TinyTeX installation. For system TeX, ask its administrator to install the reported dependencies. If a dataset-specific QMD fails but the checker passes, inspect that QMD's paths, execution settings and analysis dependencies.
+If PDF rendering reports missing TeX packages, retry while online so Quarto can install them for TinyTeX or TeX Live. Check `result$logs` for detailed output. For MiKTeX, use MiKTeX Console to repair missing packages or fonts; Quarto-managed TinyTeX is the preferred fresh-install option. If a dataset-specific QMD fails but the checker passes, inspect that QMD's paths, execution settings and analysis dependencies.
 
 If template creation refuses a filename, choose a different project short name or review the existing document. The app deliberately does not replace it. Keep a QMD and its generated theme folder together when transferring the dataset.
 

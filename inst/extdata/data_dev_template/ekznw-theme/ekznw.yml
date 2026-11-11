@@ -20,7 +20,7 @@ format:
     number-sections: true
     toc: false
     keep-tex: false
-    latex-auto-install: false
+    latex-auto-install: true
     include-in-header: ekznw-theme/pdf-header.tex
   html:
     embed-resources: true

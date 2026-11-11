@@ -28,7 +28,7 @@
     "href": "troubleshooting.html#documents-and-templates",
     "title": "Troubleshooting",
     "section": "Documents and templates",
-    "text": "Documents and templates\nRun datapond::check_document_tools() and read the failed checks. Quarto, XeLaTeX and Python are separate programs. After installation or PATH changes, restart R before testing again. A successful executable check alone does not prove a document renders.\nIf PDF rendering reports missing TeX packages/fonts, run setup while online for a Quarto-managed TinyTeX installation. For system TeX, ask its administrator to install the reported dependencies. If a dataset-specific QMD fails but the checker passes, inspect that QMD’s paths, execution settings and analysis dependencies.\nIf template creation refuses a filename, choose a different project short name or review the existing document. The app deliberately does not replace it. Keep a QMD and its generated theme folder together when transferring the dataset.",
+    "text": "Documents and templates\nRun datapond::check_document_tools() and read the failed checks. Quarto, XeLaTeX and Python are separate programs. After installation or PATH changes, restart R before testing again. A successful executable check alone does not prove a document renders.\nIf PDF rendering reports missing TeX packages, retry while online so Quarto can install them for TinyTeX or TeX Live. Check result$logs for detailed output. For MiKTeX, use MiKTeX Console to repair missing packages or fonts; Quarto-managed TinyTeX is the preferred fresh-install option. If a dataset-specific QMD fails but the checker passes, inspect that QMD’s paths, execution settings and analysis dependencies.\nIf template creation refuses a filename, choose a different project short name or review the existing document. The app deliberately does not replace it. Keep a QMD and its generated theme folder together when transferring the dataset.",
     "crumbs": [
       "Start here",
       "Help and maintenance",
@@ -280,7 +280,7 @@
     "href": "install.html#install-the-package-from-github",
     "title": "Install DataPond",
     "section": "Install the package from GitHub",
-    "text": "Install the package from GitHub\nFor the stable colleague-facing build:\ninstall.packages(\"pak\")\npak::pak(\"ekznw/datapond\")\npackageVersion(\"datapond\")\nThis installs the R dependencies, including ekznwr from GitHub. It does not install Quarto, Python or a PDF engine simply because they are listed as system requirements. Follow Document tools when you need document generation or releases.\n\n\nAlternative installer and development builds\n\nIf your team uses remotes:\ninstall.packages(\"remotes\")\nremotes::install_github(\"ekznw/datapond\", dependencies = TRUE, upgrade = \"never\")\nFor features that your maintainer has made available on the development branch:\npak::pak(\"ekznw/datapond@develop\")\nConfirm the intended branch with the maintainer when following a development guide. Local changes are not available to colleagues until pushed and released. If GitHub access fails, check the repository address and your organisation’s access arrangements.",
+    "text": "Install the package from GitHub\nFor the stable colleague-facing build:\ninstall.packages(\"pak\")\npak::pak(\"ekznw/datapond\")\npackageVersion(\"datapond\")\nThis installs the R dependencies, including ekznwr from GitHub. It does not install Quarto, Python or a PDF engine simply because they are listed as system requirements. Follow Document tools when you need document generation or releases.\nFor PDF documents on Windows, open PowerShell and run:\nwinget install --id Posit.Quarto --exact\nquarto install tinytex\nquarto check\nOn Linux, install the official Quarto package for your distribution, then run quarto install tinytex and quarto check. Open DataPond and select Configuration → Document tools → Check document tools. Quarto installs missing LaTeX packages during PDF rendering when TinyTeX or TeX Live supports it. See Document tools for details.\n\n\nAlternative installer and development builds\n\nIf your team uses remotes:\ninstall.packages(\"remotes\")\nremotes::install_github(\"ekznw/datapond\", dependencies = TRUE, upgrade = \"never\")\nFor features that your maintainer has made available on the development branch:\npak::pak(\"ekznw/datapond@develop\")\nConfirm the intended branch with the maintainer when following a development guide. Local changes are not available to colleagues until pushed and released. If GitHub access fails, check the repository address and your organisation’s access arrangements.",
     "crumbs": [
       "Start here",
       "Getting started",
@@ -568,7 +568,7 @@
     "href": "document-tools.html",
     "title": "Set up document tools",
     "section": "",
-    "text": "Task\nAdditional software\n\n\n\n\nRead this guide or edit dataset metadata\nNone beyond the installed app; the standalone guide only needs a browser\n\n\nType methods into the supplied Word template\nWord or a compatible document editor\n\n\nRender development QMD to HTML or Word\nQuarto; the template’s executable analysis may also need its own R/Python packages\n\n\nGenerate the metadata PDF or development PDF\nQuarto and XeLaTeX; document preparation also verifies files with Python 3.9+\n\n\nInventory documents or freeze/restore releases\nPython 3.9+; freezing uses the prepared PDF",
+    "text": "Windows: open PowerShell and run:\nwinget install --id Posit.Quarto --exact\nquarto install tinytex\nquarto check\nLinux: install the official Quarto package for your distribution, then run quarto install tinytex and quarto check in a terminal. Restart R after installation. Install Python 3.9+ if document inventory or release checks require it.",
     "crumbs": [
       "Start here",
       "Getting started",
@@ -576,11 +576,11 @@
     ]
   },
   {
-    "objectID": "document-tools.html#which-tools-do-i-need",
-    "href": "document-tools.html#which-tools-do-i-need",
+    "objectID": "document-tools.html#install-the-document-tools",
+    "href": "document-tools.html#install-the-document-tools",
     "title": "Set up document tools",
     "section": "",
-    "text": "Task\nAdditional software\n\n\n\n\nRead this guide or edit dataset metadata\nNone beyond the installed app; the standalone guide only needs a browser\n\n\nType methods into the supplied Word template\nWord or a compatible document editor\n\n\nRender development QMD to HTML or Word\nQuarto; the template’s executable analysis may also need its own R/Python packages\n\n\nGenerate the metadata PDF or development PDF\nQuarto and XeLaTeX; document preparation also verifies files with Python 3.9+\n\n\nInventory documents or freeze/restore releases\nPython 3.9+; freezing uses the prepared PDF",
+    "text": "Windows: open PowerShell and run:\nwinget install --id Posit.Quarto --exact\nquarto install tinytex\nquarto check\nLinux: install the official Quarto package for your distribution, then run quarto install tinytex and quarto check in a terminal. Restart R after installation. Install Python 3.9+ if document inventory or release checks require it.",
     "crumbs": [
       "Start here",
       "Getting started",
@@ -588,23 +588,11 @@
     ]
   },
   {
-    "objectID": "document-tools.html#run-setup-once-while-online",
-    "href": "document-tools.html#run-setup-once-while-online",
+    "objectID": "document-tools.html#check-in-datapond",
+    "href": "document-tools.html#check-in-datapond",
     "title": "Set up document tools",
-    "section": "Run setup once while online",
-    "text": "Run setup once while online\nStop the app and run in R:\ndatapond::setup_document_tools()\nThe helper checks Quarto, XeLaTeX and Python, then tries the metadata PDF and the development template’s PDF, Word and HTML outputs in a temporary folder. It does not modify a dataset or execute its analysis.\nIf Quarto or Python is missing, setup prints installation instructions. Install Quarto and Python as needed, restart R so it sees the new programs, and rerun setup. Installing the R package named quarto is not a substitute for installing the Quarto command-line program.\nWhen XeLaTeX is missing, setup can install Quarto-managed TinyTeX and the required theme packages. It tests an existing system TeX installation without modifying it. If that installation reports missing fonts or packages, ask its administrator to resolve them. An incomplete existing TinyTeX directory is not forcibly replaced.",
-    "crumbs": [
-      "Start here",
-      "Getting started",
-      "Set up document tools"
-    ]
-  },
-  {
-    "objectID": "document-tools.html#verify-before-going-offline",
-    "href": "document-tools.html#verify-before-going-offline",
-    "title": "Set up document tools",
-    "section": "Verify before going offline",
-    "text": "Verify before going offline\nresult &lt;- datapond::check_document_tools()\nresult$checks\nresult$ready\nProceed when result$ready is TRUE. This check renders test documents with software/package downloads disabled. The app offers the same action under Configuration → Document tools → Check document tools. A quick check_document_tools(verify = FALSE) only detects programs; it does not prove rendering works.\n\n\n\n\n\n\nflowchart TD\n  accTitle: Check document tools before going offline\n  accDescr: Run setup while online and follow any installation instructions. Restart R after installing tools, then run check_document_tools. If ready is false, resolve the failed checks and check again. A true result means the document toolchain passed its test renders.\n  setup[\"Run setup_document_tools() online\"] --&gt; install[\"Follow any installation instructions;&lt;br/&gt;restart R after installing tools\"]\n  install --&gt; check[\"Run check_document_tools()\"]\n  check --&gt; ready{\"result$ready is TRUE?\"}\n  ready --&gt;|No| fix[\"Resolve the reported failed checks\"]\n  fix --&gt; check\n  ready --&gt;|Yes| offline[\"Document toolchain ready for offline use\"]\n\n\n Complete setup and a rendering check before relying on document generation offline. \n\n\n\n\nThe first online setup can take time and download a TeX distribution. It is an explicit user action, never an automatic part of starting the app. After setup, normal app PDF generation leaves automatic TeX package downloads disabled.\n\n\nCustom software locations\n\nSet DATAPOND_QUARTO (or QUARTO_PATH) to the Quarto executable and DATAPOND_RELEASE_PYTHON to the Python executable. For example, using your actual paths:\nSys.setenv(DATAPOND_QUARTO = \"/path/to/quarto\")\nSys.setenv(DATAPOND_RELEASE_PYTHON = \"/path/to/python3\")\ndatapond::check_document_tools()\nUse .Renviron for persistent settings, then restart R. Use executable paths, not their parent folders.",
+    "section": "Check in DataPond",
+    "text": "Check in DataPond\nChoose Configuration → Document tools → Check document tools, or run:\nresult &lt;- datapond::check_document_tools()\nresult$checks\nresult$ready\nThe check renders temporary examples for metadata PDF, development PDF, DOCX and HTML independently. It does not run document analysis or change a dataset. Quarto can install missing LaTeX packages during a PDF render when TinyTeX or TeX Live supports it. It installs only packages that are needed; it does not install Quarto or TinyTeX. Detailed output is retained in result$logs.\nMiKTeX is supported, but Quarto cannot install its packages automatically. If a font or package is missing, open MiKTeX Console to repair it, or use Quarto-managed TinyTeX as the preferred setup. If you will work offline, run the check while connected first so any missing packages can be resolved.\nFor custom executables, set DATAPOND_QUARTO (or QUARTO_PATH) and DATAPOND_RELEASE_PYTHON to their executable paths in .Renviron and restart R.",
     "crumbs": [
       "Start here",
       "Getting started",

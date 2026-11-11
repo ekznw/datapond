@@ -349,11 +349,14 @@ write_metadata_document_source <- function(snapshot, directory) {
 
 render_metadata_document <- function(directory) {
   quarto <- document_quarto_path()
-  if (!nzchar(quarto)) stop("Run datapond::setup_document_tools() to prepare Quarto and XeLaTeX for metadata PDF export.", call. = FALSE)
-  result <- processx::run(quarto, c("render", "metadata.qmd", "--to", "pdf", "--no-execute", "--quiet"),
-    wd = directory, error_on_status = FALSE, timeout = 180000)
+  if (!nzchar(quarto)) stop("Install Quarto and Quarto-managed TinyTeX, then run check_document_tools().", call. = FALSE)
+  result <- document_tool_run(quarto, c("render", "metadata.qmd", "--to", "pdf", "--no-execute"),
+    wd = directory, timeout = 900000)
   path <- file.path(directory, "metadata.pdf")
-  if (result$status != 0L || !file.exists(path)) stop(paste("Metadata PDF rendering failed.", result$stderr, result$stdout), call. = FALSE)
+  if (result$status != 0L || !file.exists(path)) stop(paste("Metadata PDF:",
+    document_pdf_diagnosis(paste(result$stdout, result$stderr),
+      document_tex_environment(document_tool_probe(quarto))$distribution),
+    "Full Quarto log:", result$stderr, result$stdout), call. = FALSE)
   path
 }
 

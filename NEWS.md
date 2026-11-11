@@ -1,3 +1,10 @@
+# Data Pond 1.5.0
+
+- Recommend Quarto-managed TinyTeX for new Windows and Linux document setups while retaining existing MiKTeX and TeX Live support.
+- Let Quarto install missing LaTeX packages when rendering EKZNW PDFs; keep Quarto and TinyTeX installation manual.
+- Diagnose Quarto's active XeLaTeX, required fonts and each PDF, DOCX and HTML output independently, with concise status and full logs.
+- Update installation guidance and the bundled user guide for the document tools workflow.
+
 # Data Pond 1.4.0
 
 ## R consumer interface (development)

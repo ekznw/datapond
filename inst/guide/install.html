@@ -331,21 +331,26 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>pak<span class="sc">::</span><span class="fu">pak</span>(<span class="st">"ekznw/datapond"</span>)</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">packageVersion</span>(<span class="st">"datapond"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>This installs the R dependencies, including <code>ekznwr</code> from GitHub. It does <strong>not</strong> install Quarto, Python or a PDF engine simply because they are listed as system requirements. Follow <a href="./document-tools.html">Document tools</a> when you need document generation or releases.</p>
+<p>For PDF documents on Windows, open PowerShell and run:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode powershell code-with-copy"><code class="sourceCode powershell"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>winget install <span class="op">--</span>id Posit<span class="op">.</span><span class="fu">Quarto</span> <span class="op">--</span>exact</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>quarto install tinytex</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>quarto check</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>On Linux, install the <a href="https://quarto.org/docs/get-started/">official Quarto package for your distribution</a>, then run <code>quarto install tinytex</code> and <code>quarto check</code>. Open DataPond and select <strong>Configuration → Document tools → Check document tools</strong>. Quarto installs missing LaTeX packages during PDF rendering when TinyTeX or TeX Live supports it. See <a href="./document-tools.html">Document tools</a> for details.</p>
 <details>
 <summary>
 Alternative installer and development builds
 </summary>
 <p>If your team uses <code>remotes</code>:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">"remotes"</span>)</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>remotes<span class="sc">::</span><span class="fu">install_github</span>(<span class="st">"ekznw/datapond"</span>, <span class="at">dependencies =</span> <span class="cn">TRUE</span>, <span class="at">upgrade =</span> <span class="st">"never"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">"remotes"</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>remotes<span class="sc">::</span><span class="fu">install_github</span>(<span class="st">"ekznw/datapond"</span>, <span class="at">dependencies =</span> <span class="cn">TRUE</span>, <span class="at">upgrade =</span> <span class="st">"never"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>For features that your maintainer has made available on the development branch:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>pak<span class="sc">::</span><span class="fu">pak</span>(<span class="st">"ekznw/datapond@develop"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>pak<span class="sc">::</span><span class="fu">pak</span>(<span class="st">"ekznw/datapond@develop"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Confirm the intended branch with the maintainer when following a development guide. Local changes are not available to colleagues until pushed and released. If GitHub access fails, check the repository address and your organisation’s access arrangements.</p>
 </details>
 </section>
 <section id="launch-and-check" class="level2">
 <h2 class="anchored" data-anchor-id="launch-and-check">Launch and check</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>datapond<span class="sc">::</span><span class="fu">run_data_pond</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>datapond<span class="sc">::</span><span class="fu">run_data_pond</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>The app opens in a browser and R stays busy serving it. Continue with <a href="./first-pond.html">Your first pond</a>. Use <strong>Exit DataPond</strong> where offered, or stop the running app in R, when finished. Closing only the browser tab may leave R running the app.</p>
 <div class="guide-checklist" role="group" aria-label="Installation checklist">
 <strong>Ready for your first session</strong>
@@ -829,7 +834,7 @@ document.addEventListener('DOMContentLoaded', () => {
 <footer class="footer">
   <div class="nav-footer">
     <div class="nav-footer-left">
-<p>EKZNW · DataPond · Guide for 1.4.5</p>
+<p>EKZNW · DataPond · Guide for 1.5.0</p>
 </div>   
     <div class="nav-footer-center">
       &nbsp;

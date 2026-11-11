@@ -7,7 +7,7 @@ mod_metadata_document_ui <- function(id) {
       "Open the PDF and inspect the complete dataset folder before freezing. Freezing and archiving preserve these copies without regenerating them.",
       "Development documents are listed under lineage; software and package details remain in those documents."),
     shiny::p(class = "help-block", style = "font-size:12px;",
-      "Preparing documents requires Quarto, XeLaTeX and Python 3.9+. Use Configuration \u2192 Document tools to check this computer, or run datapond::setup_document_tools() in R. Missing metadata is shown as 'Not recorded'. Saving replaces previous working copies; frozen releases remain unchanged."),
+      "Preparing documents requires Quarto, XeLaTeX and Python 3.9+. Use Configuration \u2192 Document tools to check this computer, or run datapond::check_document_tools() in R. Missing metadata is shown as 'Not recorded'. Saving replaces previous working copies; frozen releases remain unchanged."),
     shiny::checkboxInput(ns("download_preview"), "Also download the PDF for preview", value = FALSE),
     shiny::conditionalPanel(
       condition = sprintf("!input['%s']", ns("download_preview")),

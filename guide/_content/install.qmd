@@ -30,6 +30,20 @@ packageVersion("datapond")
 
 This installs the R dependencies, including `ekznwr` from GitHub. It does **not** install Quarto, Python or a PDF engine simply because they are listed as system requirements. Follow [Document tools](document-tools.qmd) when you need document generation or releases.
 
+For PDF documents on Windows, open PowerShell and run:
+
+```powershell
+winget install --id Posit.Quarto --exact
+quarto install tinytex
+quarto check
+```
+
+On Linux, install the [official Quarto package for your distribution](https://quarto.org/docs/get-started/),
+then run `quarto install tinytex` and `quarto check`. Open DataPond and select
+**Configuration → Document tools → Check document tools**. Quarto installs missing
+LaTeX packages during PDF rendering when TinyTeX or TeX Live supports it.
+See [Document tools](document-tools.qmd) for details.
+
 <details>
 <summary>Alternative installer and development builds</summary>
 

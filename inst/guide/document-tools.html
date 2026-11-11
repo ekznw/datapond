@@ -104,9 +104,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     "search-label": "Search"
   }
 }</script>
-<script src="site_libs/quarto-diagram/mermaid.min.js"></script>
-<script src="site_libs/quarto-diagram/mermaid-init.js"></script>
-<link href="site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
 
 <link rel="stylesheet" href="assets/guide.css">
@@ -279,9 +276,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <h2 id="toc-title">On this page</h2>
    
   <ul class="collapse">
-  <li><a href="#which-tools-do-i-need" id="toc-which-tools-do-i-need" class="nav-link active" data-scroll-target="#which-tools-do-i-need">Which tools do I need?</a></li>
-  <li><a href="#run-setup-once-while-online" id="toc-run-setup-once-while-online" class="nav-link" data-scroll-target="#run-setup-once-while-online">Run setup once while online</a></li>
-  <li><a href="#verify-before-going-offline" id="toc-verify-before-going-offline" class="nav-link" data-scroll-target="#verify-before-going-offline">Verify before going offline</a></li>
+  <li><a href="#install-the-document-tools" id="toc-install-the-document-tools" class="nav-link active" data-scroll-target="#install-the-document-tools">Install the document tools</a></li>
+  <li><a href="#check-in-datapond" id="toc-check-in-datapond" class="nav-link" data-scroll-target="#check-in-datapond">Check in DataPond</a></li>
   </ul>
 </nav>
     </div>
@@ -307,90 +303,23 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<section id="which-tools-do-i-need" class="level2">
-<h2 class="anchored" data-anchor-id="which-tools-do-i-need">Which tools do I need?</h2>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 50%">
-<col style="width: 50%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Task</th>
-<th>Additional software</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Read this guide or edit dataset metadata</td>
-<td>None beyond the installed app; the standalone guide only needs a browser</td>
-</tr>
-<tr class="even">
-<td>Type methods into the supplied Word template</td>
-<td>Word or a compatible document editor</td>
-</tr>
-<tr class="odd">
-<td>Render development QMD to HTML or Word</td>
-<td>Quarto; the template’s executable analysis may also need its own R/Python packages</td>
-</tr>
-<tr class="even">
-<td>Generate the metadata PDF or development PDF</td>
-<td>Quarto and XeLaTeX; document preparation also verifies files with Python 3.9+</td>
-</tr>
-<tr class="odd">
-<td>Inventory documents or freeze/restore releases</td>
-<td>Python 3.9+; freezing uses the prepared PDF</td>
-</tr>
-</tbody>
-</table>
+<section id="install-the-document-tools" class="level2">
+<h2 class="anchored" data-anchor-id="install-the-document-tools">Install the document tools</h2>
+<p>Windows: open PowerShell and run:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode powershell code-with-copy"><code class="sourceCode powershell"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>winget install <span class="op">--</span>id Posit<span class="op">.</span><span class="fu">Quarto</span> <span class="op">--</span>exact</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>quarto install tinytex</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>quarto check</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Linux: install the <a href="https://quarto.org/docs/get-started/">official Quarto package for your distribution</a>, then run <code>quarto install tinytex</code> and <code>quarto check</code> in a terminal. Restart R after installation. Install Python 3.9+ if document inventory or release checks require it.</p>
 </section>
-<section id="run-setup-once-while-online" class="level2">
-<h2 class="anchored" data-anchor-id="run-setup-once-while-online">Run setup once while online</h2>
-<p>Stop the app and run in R:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>datapond<span class="sc">::</span><span class="fu">setup_document_tools</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>The helper checks Quarto, XeLaTeX and Python, then tries the metadata PDF and the development template’s PDF, Word and HTML outputs in a temporary folder. It does not modify a dataset or execute its analysis.</p>
-<p>If Quarto or Python is missing, setup prints installation instructions. Install <a href="https://quarto.org/docs/get-started/">Quarto</a> and <a href="https://www.python.org/downloads/">Python</a> as needed, restart R so it sees the new programs, and rerun setup. Installing the R package named <code>quarto</code> is not a substitute for installing the Quarto command-line program.</p>
-<p>When XeLaTeX is missing, setup can install <a href="https://quarto.org/docs/output-formats/pdf-engine.html">Quarto-managed TinyTeX</a> and the required theme packages. It tests an existing system TeX installation without modifying it. If that installation reports missing fonts or packages, ask its administrator to resolve them. An incomplete existing TinyTeX directory is not forcibly replaced.</p>
-</section>
-<section id="verify-before-going-offline" class="level2">
-<h2 class="anchored" data-anchor-id="verify-before-going-offline">Verify before going offline</h2>
+<section id="check-in-datapond" class="level2">
+<h2 class="anchored" data-anchor-id="check-in-datapond">Check in DataPond</h2>
+<p>Choose <strong>Configuration → Document tools → Check document tools</strong>, or run:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>result <span class="ot">&lt;-</span> datapond<span class="sc">::</span><span class="fu">check_document_tools</span>()</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>result<span class="sc">$</span>checks</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>result<span class="sc">$</span>ready</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Proceed when <code>result$ready</code> is <code>TRUE</code>. This check renders test documents with software/package downloads disabled. The app offers the same action under <strong>Configuration → Document tools → Check document tools</strong>. A quick <code>check_document_tools(verify = FALSE)</code> only detects programs; it does not prove rendering works.</p>
-<div class="guide-process" role="region" aria-label="Check document tools before going offline" tabindex="0">
-<div class="cell" data-layout-align="default">
-<div class="cell-output-display">
-<div>
-<p></p><figure class="figure"><p></p>
-<div>
-<pre class="mermaid mermaid-js">flowchart TD
-  accTitle: Check document tools before going offline
-  accDescr: Run setup while online and follow any installation instructions. Restart R after installing tools, then run check_document_tools. If ready is false, resolve the failed checks and check again. A true result means the document toolchain passed its test renders.
-  setup["Run setup_document_tools() online"] --&gt; install["Follow any installation instructions;&lt;br/&gt;restart R after installing tools"]
-  install --&gt; check["Run check_document_tools()"]
-  check --&gt; ready{"result$ready is TRUE?"}
-  ready --&gt;|No| fix["Resolve the reported failed checks"]
-  fix --&gt; check
-  ready --&gt;|Yes| offline["Document toolchain ready for offline use"]
-</pre>
-</div>
-<p></p><figcaption> Complete setup and a rendering check before relying on document generation offline.</figcaption> </figure><p></p>
-</div>
-</div>
-</div>
-</div>
-<p>The first online setup can take time and download a TeX distribution. It is an explicit user action, never an automatic part of starting the app. After setup, normal app PDF generation leaves automatic TeX package downloads disabled.</p>
-<details>
-<summary>
-Custom software locations
-</summary>
-<p>Set <code>DATAPOND_QUARTO</code> (or <code>QUARTO_PATH</code>) to the Quarto executable and <code>DATAPOND_RELEASE_PYTHON</code> to the Python executable. For example, using your actual paths:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Sys.setenv</span>(<span class="at">DATAPOND_QUARTO =</span> <span class="st">"/path/to/quarto"</span>)</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">Sys.setenv</span>(<span class="at">DATAPOND_RELEASE_PYTHON =</span> <span class="st">"/path/to/python3"</span>)</span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>datapond<span class="sc">::</span><span class="fu">check_document_tools</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Use <code>.Renviron</code> for persistent settings, then restart R. Use executable paths, not their parent folders.</p>
-</details>
+<p>The check renders temporary examples for metadata PDF, development PDF, DOCX and HTML independently. It does not run document analysis or change a dataset. Quarto can install missing LaTeX packages during a PDF render when TinyTeX or TeX Live supports it. It installs only packages that are needed; it does not install Quarto or TinyTeX. Detailed output is retained in <code>result$logs</code>.</p>
+<p>MiKTeX is supported, but Quarto cannot install its packages automatically. If a font or package is missing, open MiKTeX Console to repair it, or use Quarto-managed TinyTeX as the preferred setup. If you will work offline, run the check while connected first so any missing packages can be resolved.</p>
+<p>For custom executables, set <code>DATAPOND_QUARTO</code> (or <code>QUARTO_PATH</code>) and <code>DATAPOND_RELEASE_PYTHON</code> to their executable paths in <code>.Renviron</code> and restart R.</p>
 
 
 </section>
@@ -863,7 +792,7 @@ document.addEventListener('DOMContentLoaded', () => {
 <footer class="footer">
   <div class="nav-footer">
     <div class="nav-footer-left">
-<p>EKZNW · DataPond · Guide for 1.4.5</p>
+<p>EKZNW · DataPond · Guide for 1.5.0</p>
 </div>   
     <div class="nav-footer-center">
       &nbsp;

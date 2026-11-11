@@ -58,9 +58,10 @@ bundled Pandoc create DOCX without requiring Microsoft Word. Normal rendering
 does not require R or Python: this template has execution disabled and contains
 no executable processing chunks.
 
-Data Pond users can run `datapond::setup_document_tools()` once to prepare and
-verify the rendering tools, or use **Configuration → Document tools** for a
-check without downloads. Recipients using this template outside Data Pond can
+Data Pond users can run `datapond::check_document_tools()` to verify the
+rendering tools, or use **Configuration → Document tools** for a
+check of the installed tools and all four render formats. Quarto may install
+missing PDF packages during this check. Recipients using the template outside Data Pond can
 install [Quarto](https://quarto.org/docs/get-started/) and its recommended
 [TinyTeX](https://quarto.org/docs/output-formats/pdf-engine.html) directly.
 
