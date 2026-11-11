@@ -261,7 +261,7 @@ mod_document_tools_server <- function(id) {
         logs(paste(paste0(names(report$logs), ":\n", unlist(report$logs)), collapse = "\n\n"))
         status(paste(c(if (report$ready) "Document generation is ready." else "Document tools need attention.",
           paste0(report$checks$tool, ": ", ifelse(report$checks$ready, "OK", "Needs attention"),
-            " — ", report$checks$detail),
+            " \u2014 ", report$checks$detail),
           if (nzchar(report$quarto$path)) paste("Quarto path:", report$quarto$path),
           if (nzchar(report$xelatex$path)) paste("XeLaTeX path:", report$xelatex$path),
           guidance), collapse = "\n"))

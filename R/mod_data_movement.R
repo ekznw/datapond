@@ -414,7 +414,7 @@ mod_data_movement_server <- function(id, pond, dataset_path, state_directory = a
       outcome <- movement_run_status_label(last)
       shiny::tagList(
         shiny::p("Signed-in pond to publish: ", shiny::strong(pond())),
-        shiny::p("Last publication run: ", shiny::strong(outcome[1]), " · ", outcome[2]),
+        shiny::p("Last publication run: ", shiny::strong(outcome[1]), " \u00b7 ", outcome[2]),
         if (is.null(saved)) shiny::p(class = "help-block", "Choose a destination below once. Saving settings does not start a publication.") else
           shiny::p("Saved destination: ", shiny::strong(saved$destination), " \u00b7 ",
             if (saved$include_data) "Catalogue and registered dataset folders" else "Catalogue and metadata only",
@@ -893,7 +893,7 @@ mod_data_movement_server <- function(id, pond, dataset_path, state_directory = a
       state$run_tick
       last <- movement_run_status_read(state_directory, "transfer", "latest")[["latest"]]
       outcome <- movement_run_status_label(last)
-      shiny::p(class = "help-block", "Last direct flow run: ", shiny::strong(outcome[1]), " · ", outcome[2])
+      shiny::p(class = "help-block", "Last direct flow run: ", shiny::strong(outcome[1]), " \u00b7 ", outcome[2])
     })
     shiny::observeEvent(input$routine_components_rows_selected, {
       access_require("admin", touch = TRUE)

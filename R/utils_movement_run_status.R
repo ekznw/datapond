@@ -84,5 +84,5 @@ movement_run_status_label <- function(row) {
   c(format(as.POSIXct(row$started, origin = "1970-01-01"), "%Y-%m-%d %H:%M %Z"),
     paste0(switch(row$status, running = "Running", complete = "Completed", failed = "Failed",
       failed_known = "Failed on known document conversion errors", cancelled = "Interrupted", row$status),
-      if (nzchar(row$errors)) paste0(" — ", row$errors) else " — No actionable errors"))
+      if (nzchar(row$errors)) paste0(" \u2014 ", row$errors) else " \u2014 No actionable errors"))
 }
